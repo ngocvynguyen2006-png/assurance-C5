@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICAEW Assurance C5 — Ôn tập & Flashcards</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Quicksand"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            honey: {
+              50: '#FFFDF5',
+              100: '#FEF9E7',
+              200: '#FEF3C7',
+              300: '#FDE68A',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+              800: '#92400E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(160deg, #FFFDF5 0%, #FEF9E7 55%, #FFFBEB 100%);
+      color: #292524;
+      min-height: 100vh;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlide 0.24s ease-out;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Warm Honey Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FEF9E7; }
+    ::-webkit-scrollbar-thumb { background: #FDE68A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-stone-800/95 px-4 py-3 text-sm font-medium text-amber-50 shadow-xl backdrop-blur transition-all"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border border-amber-200 bg-white p-6 shadow-2xl animate-card">
+      <h3 id="modalTitle" class="font-display text-xl font-bold text-stone-800">Xác nhận</h3>
+      <p id="modalMessage" class="mt-2 text-sm leading-relaxed text-stone-600"></p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="modalCancel" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100 transition">Hủy</button>
+        <button id="modalConfirm" class="rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-amber-200 hover:bg-amber-700 transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="mx-auto max-w-4xl px-4 pb-16 pt-5 sm:px-6">
+
+    <!-- Header -->
+    <header class="mb-6 rounded-3xl border border-amber-200 bg-white/95 p-5 shadow-sm backdrop-blur">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold tracking-wide text-amber-800">
+            <span>🌻 ICAEW ASSURANCE</span>
+            <span>•</span>
+            <span>CHAPTER 5 (44 CÂU HỎI)</span>
+          </div>
+          <h1 class="mt-2 font-display text-xl font-bold text-stone-800 sm:text-2xl">
+            Risk, Internal Controls &amp; Information Flows
+          </h1>
+          <p class="mt-0.5 text-xs sm:text-sm text-stone-500">
+            Chu kỳ xáo trộn 44 câu • Đánh dấu phân vân • 20 Flashcards ôn mỗi ngày
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 self-start sm:self-center">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-2 text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-600">Chu kỳ hiện tại</div>
+            <div id="headerCycleLabel" class="font-display text-lg font-bold text-amber-800">Chu kỳ #1</div>
+          </div>
+          <button onclick="confirmResetAll()" title="Reset toàn bộ tiến độ"
+            class="rounded-2xl border border-stone-200 bg-white px-3 py-3 text-xs font-bold text-stone-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-amber-50/90 p-1.5 border border-amber-200/70">
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>📝</span>
+          <span>Luyện tập Trắc nghiệm</span>
+        </button>
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>✨</span>
+          <span>Flashcards Ôn mỗi ngày</span>
+        </button>
+        <button onclick="switchTab('stats')" id="tab-stats" class="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition">
+          <span>📊</span>
+          <span>Thống kê Chu kỳ</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB 1: QUIZ CAROUSEL ==================== -->
+    <section id="section-quiz" class="space-y-5">
+
+      <!-- Mode Switcher & Stats Bar -->
+      <div class="rounded-3xl border border-amber-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-400 mr-1">Chế độ:</span>
+            <div class="inline-flex rounded-xl bg-amber-50 p-1 border border-amber-200/80">
+              <button id="mode-practice" onclick="setStudyMode('practice')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">
+                ⚡ Ôn tập (Hiện đáp án ngay)
+              </button>
+              <button id="mode-exam" onclick="setStudyMode('exam')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">
+                🎯 Kiểm tra (Giả lập thi)
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="sessionTypeBadge" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+              Toàn bộ chương (44 câu)
+            </span>
+            <button onclick="confirmNewCycle()" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition">
+              🔀 Chu kỳ mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar & Live Error Rate -->
+        <div class="mt-4">
+          <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+            <span id="progressText" class="text-stone-700">Chu kỳ 1 • 0/44 (0%)</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="liveErrorRateBadge" class="rounded-lg bg-rose-50 px-2 py-0.5 text-rose-700 border border-rose-200">Tỷ lệ sai: 0%</span>
+              <span id="flaggedCountBadge" class="text-amber-700">🚩 Phân vân: 0</span>
+              <button onclick="toggleNavDrawer()" class="text-amber-700 underline decoration-amber-400 underline-offset-2 hover:text-amber-900">
+                Bảng câu hỏi
+              </button>
+            </div>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-amber-100">
+            <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Question Navigator Grid -->
+        <div id="navDrawer" class="mt-4 hidden border-t border-amber-100 pt-3">
+          <div class="mb-2 flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-500">
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-amber-600"></span> Đang xem</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Đúng</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Sai</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-amber-200"></span> Đã chọn</span>
+            <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-full bg-orange-500"></span> Phân vân</span>
+          </div>
+          <div id="navGrid" class="grid max-h-48 grid-cols-6 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-11"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Carousel Card -->
+      <div id="quizCardContainer"></div>
+
+      <!-- End-of-Cycle Summary -->
+      <div id="summaryContainer" class="hidden space-y-5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: DAILY FLASHCARDS ==================== -->
+    <section id="section-flashcards" class="hidden space-y-5">
+      <div class="rounded-3xl border border-amber-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="font-display text-xl font-bold text-stone-800">✨ Flashcards Ôn Mỗi Ngày (20 Thẻ)</h2>
+            <p class="text-xs text-stone-500 mt-0.5">Tổng hợp kiến thức trọng tâm &amp; bẫy thi Chapter 5. Chạm vào thẻ hoặc nhấn Space để lật.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-amber-50 p-1 border border-amber-200/80">
+              <button id="fc-filter-all" onclick="setFlashcardFilter('all')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Tất cả (20)</button>
+              <button id="fc-filter-review" onclick="setFlashcardFilter('review')" class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Cần ôn lại</button>
+            </div>
+            <button onclick="shuffleFlashcards()" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition">
+              🔀 Xáo trộn
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between text-xs font-semibold text-stone-600">
+          <span id="fcProgressText">Đã thuộc: 0 / 20 thẻ</span>
+          <span id="fcIndexText" class="text-amber-700">Thẻ 1 / 20</span>
+        </div>
+        <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-amber-100">
+          <div id="fcProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Stage -->
+      <div id="flashcardStage" class="perspective-1000"></div>
+
+      <!-- Flashcard Controls -->
+      <div id="flashcardControls" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="prevFlashcard()" class="rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-bold text-stone-700 hover:bg-amber-50 transition">
+            ← Trước
+          </button>
+          <button onclick="flipCurrentCard()" class="rounded-2xl bg-amber-100 px-5 py-3 text-sm font-bold text-amber-900 hover:bg-amber-200 transition">
+            🔄 Lật thẻ (Space)
+          </button>
+          <button onclick="nextFlashcard()" class="rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-bold text-stone-700 hover:bg-amber-50 transition">
+            Sau →
+          </button>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="markFlashcard('review')" class="flex-1 sm:flex-none rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 hover:bg-amber-100 transition">
+            📌 Cần ôn lại
+          </button>
+          <button onclick="markFlashcard('mastered')" class="flex-1 sm:flex-none rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-200 hover:bg-emerald-700 transition">
+            ✅ Đã thuộc
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CYCLE STATS ==================== -->
+    <section id="section-stats" class="hidden space-y-5">
+      <div id="statsContent"></div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE VERIFIED QUESTION BANK — ICAEW ASSURANCE CHAPTER 5 (44 Qs)
+    // =========================================================================
+    const QUESTION_BANK = [
+      {
+        id: 1, type: "group", lo: "LO 2f",
+        question: "ISA (UK) 315, Identifying and Assessing the Risks of Material Misstatement states that a system of internal control in an organisation consists of five components: the control environment, the entity's risk assessment process, the entity's process to monitor the system of internal control, the information system and communication, and control activities. For each of the following examples, select the component which it illustrates.",
+        subQuestions: [
+          {
+            stem: "The process of preparing the financial statements.",
+            options: [
+              { key: "A", text: "Control environment" },
+              { key: "B", text: "Information system and communication" },
+              { key: "C", text: "Control activities" }
+            ],
+            correct: "B",
+            explanation: "The process of preparing the financial statements forms part of the information processing system. None of these relate to the control environment, which refers to management style and philosophy towards controls."
+          },
+          {
+            stem: "Locking the inventory storeroom.",
+            options: [
+              { key: "D", text: "Control environment" },
+              { key: "E", text: "Information system and communication" },
+              { key: "F", text: "Control activities" }
+            ],
+            correct: "F",
+            explanation: "Locking the inventory storeroom is a specific control activity."
+          }
+        ]
+      },
+      {
+        id: 2, type: "group", lo: "LO 2a",
+        question: "For each of the following three facts about audit clients, select whether control risk is higher or lower than normal.",
+        subQuestions: [
+          {
+            stem: "The company has an established and well-resourced internal audit function.",
+            options: [
+              { key: "A", text: "Control risk is higher than normal" },
+              { key: "B", text: "Control risk is lower than normal" }
+            ],
+            correct: "B",
+            explanation: "Control risk is decreased (ie, internal controls are stronger) where the company has an established internal audit function, which strengthens the control environment by monitoring the adequacy and effectiveness of the controls in place."
+          },
+          {
+            stem: "The company has a history of reviewing financial performance on a regular basis at board level.",
+            options: [
+              { key: "C", text: "Control risk is higher than normal" },
+              { key: "D", text: "Control risk is lower than normal" }
+            ],
+            correct: "D",
+            explanation: "Control risk is decreased where the board has a track record of reviewing performance, monitoring and investigating deviations from expected performance."
+          },
+          {
+            stem: "Purchase invoices are not authorised before payment.",
+            options: [
+              { key: "E", text: "Control risk is higher than normal" },
+              { key: "F", text: "Control risk is lower than normal" }
+            ],
+            correct: "E",
+            explanation: "Control risk increases where purchase invoices are not authorised (control deficiency)."
+          }
+        ]
+      },
+      {
+        id: 3, type: "multi", requiredCount: 3, lo: "LO 2d",
+        question: "Which three of the following statements about audit committees are correct?",
+        options: [
+          { key: "A", text: "At least 50% of the members of an audit committee must be non-executive directors" },
+          { key: "B", text: "Listed companies are required to have an audit committee" },
+          { key: "C", text: "Audit committees are considered to be good practice for all large companies" },
+          { key: "D", text: "If a company has an internal audit function, the chief internal auditor should sit on the audit committee" },
+          { key: "E", text: "Audit committees are an important aspect of a company's control environment" }
+        ],
+        correct: ["B", "C", "E"],
+        explanation: "The first option is incorrect as all members of an audit committee must be non-executive directors. The fourth option therefore is also incorrect: the chief internal auditor does not sit on the audit committee, but should ideally report directly to this committee."
+      },
+      {
+        id: 4, type: "multi", requiredCount: 3, lo: "LO 2f",
+        question: "According to ISA (UK) 315, Identifying and Assessing the Risks of Material Misstatement, which three of the following are aspects of an entity's control environment?",
+        options: [
+          { key: "A", text: "The attitude of management to internal controls" },
+          { key: "B", text: "The attitude of staff to internal controls" },
+          { key: "C", text: "The awareness of internal control issues in the company" },
+          { key: "D", text: "The actions of senior management in relation to internal controls" }
+        ],
+        correct: ["A", "C", "D"],
+        explanation: "The second option is not correct as it is the attitude of management and senior staff that will shape the entity's control environment and not that of less senior staff."
+      },
+      {
+        id: 5, type: "single", lo: "LO 2f",
+        question: "Which of the following is not part of an entity's risk assessment process?",
+        options: [
+          { key: "A", text: "Identify relevant business risks" },
+          { key: "B", text: "Estimate the impact of risks" },
+          { key: "C", text: "Assess the likelihood of occurrence" },
+          { key: "D", text: "Decide upon actions to manage the risks" },
+          { key: "E", text: "Report the process to the auditor" }
+        ],
+        correct: "E",
+        explanation: "Reporting the process to the auditor is part of the external audit process and not part of the internal risk assessment process."
+      },
+      {
+        id: 6, type: "group", lo: "LO 2d",
+        question: "For each of the following statements about the information system in a company, select whether they are true or false.",
+        subQuestions: [
+          {
+            stem: "The information system includes records and procedures involved in the organisation's financial reporting process.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "A",
+            explanation: "The information system consists of infrastructure (physical and hardware components), software, people, procedures and data. It includes the procedures and records involved in the organisation's financial reporting process."
+          },
+          {
+            stem: "When evaluating the information system, the auditor is only interested in procedures by which financial transactions are initiated.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "D",
+            explanation: "The auditor will not only be interested in the procedures by which transactions are initiated; they also need to understand how transactions are recorded, processed, corrected and reported, and how the information system captures events other than transactions that are significant to the financial statements."
+          }
+        ]
+      },
+      {
+        id: 7, type: "group", lo: "LO 2g",
+        question: "The following are examples of internal controls which operate at Tube Ltd. For each example, select the type of control activity which it illustrates.",
+        subQuestions: [
+          {
+            stem: "Overnight security guards are employed at all company sites that hold inventories.",
+            options: [
+              { key: "A", text: "Authorisation and approval" },
+              { key: "B", text: "Verification" },
+              { key: "C", text: "Physical or logical control" }
+            ],
+            correct: "C",
+            explanation: "Overnight security guards are a physical control, categorised under physical or logical controls."
+          },
+          {
+            stem: "There are two keys to the locked finance department safe: one held by the finance director and the other by the managing director.",
+            options: [
+              { key: "D", text: "Authorisation and approval" },
+              { key: "E", text: "Verification" },
+              { key: "F", text: "Physical or logical control" }
+            ],
+            correct: "F",
+            explanation: "Both are physical controls which are categorised under the control type of physical or logical controls."
+          }
+        ]
+      },
+      {
+        id: 8, type: "group", lo: "LO 2g",
+        question: "The following are examples of internal controls which operate at Torchlight Ltd. For each example, select the type of control activity which it illustrates.",
+        subQuestions: [
+          {
+            stem: "The financial controller compares the results of cash counts with the accounting records.",
+            options: [
+              { key: "A", text: "Physical or logical controls" },
+              { key: "B", text: "Reconciliations" },
+              { key: "C", text: "Segregation of duties" }
+            ],
+            correct: "A",
+            explanation: "Comparing balances from cash counts with the accounting records is a physical control, because it involves the 'periodic counting and comparison with amounts shown on control records' (ISA (UK) 315: Appendix 3, para. 20)."
+          },
+          {
+            stem: "The receivables ledger clerk posts invoices to the receivables ledger. The cash clerk posts cash receipts to the receivables ledger.",
+            options: [
+              { key: "D", text: "Physical or logical controls" },
+              { key: "E", text: "Reconciliations" },
+              { key: "F", text: "Segregation of duties" }
+            ],
+            correct: "F",
+            explanation: "Having separate clerks recording sales invoices and posting cash receipts in the receivables ledger reduces the risk of fraud and error (segregation of duties control)."
+          }
+        ]
+      },
+      {
+        id: 9, type: "group", lo: "LO 2g",
+        question: "The following are examples of computer controls which operate at Goody plc. For each example, select the type of computer control which it illustrates.",
+        subQuestions: [
+          {
+            stem: "Storing extra copies of programs and data files off-site.",
+            options: [
+              { key: "A", text: "General IT" },
+              { key: "B", text: "Information processing" }
+            ],
+            correct: "A",
+            explanation: "Storing extra copies of programs and data files off-site is a general control as it supports the effective functioning of information processing controls."
+          },
+          {
+            stem: "Programmes to check data fields on input transactions.",
+            options: [
+              { key: "C", text: "General IT" },
+              { key: "D", text: "Information processing" }
+            ],
+            correct: "D",
+            explanation: "Checking data fields on input transactions relates specifically to the processing of individual IT applications, and is not part of the IT environment."
+          },
+          {
+            stem: "Manual checks to ensure that input data was authorised.",
+            options: [
+              { key: "E", text: "General IT" },
+              { key: "F", text: "Information processing" }
+            ],
+            correct: "F",
+            explanation: "Manual checks to ensure that input data was authorised relate specifically to the processing of individual IT applications, not the IT environment as a whole."
+          }
+        ]
+      },
+      {
+        id: 10, type: "single", lo: "LO 2k",
+        question: "Which of the following would be the simplest way of recording a straightforward system not subject to a great deal of change annually?",
+        options: [
+          { key: "A", text: "Flowchart" },
+          { key: "B", text: "Narrative notes" },
+          { key: "C", text: "Questionnaire" },
+          { key: "D", text: "Family tree" }
+        ],
+        correct: "B",
+        explanation: "Narrative notes would be the simplest way of recording a straightforward system that is not subject to a great amount of change annually. It is, however, the least effective way in terms of readily identifying the system in operation and the deficiencies of the system."
+      },
+      {
+        id: 11, type: "multi", requiredCount: 3, lo: "LO 2k",
+        question: "Which three of the following would be the best sources of information about a company's systems?",
+        options: [
+          { key: "A", text: "The company's procedures manual" },
+          { key: "B", text: "The internal audit function's system notes" },
+          { key: "C", text: "The prior year audit file" },
+          { key: "D", text: "Inquiries made of company staff" },
+          { key: "E", text: "The company's website" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "The third option is not correct as, while the prior year audit file will be useful, the system may have changed in the intervening period. Furthermore, the company's website is very unlikely to contain details on the system of internal control."
+      },
+      {
+        id: 12, type: "single", lo: "LO 2g",
+        question: "Most entities make use of IT systems for financial reporting and operational purposes. Controls operating in an IT environment can be split into general IT controls and information processing controls. Which of the following is an information processing control?",
+        options: [
+          { key: "A", text: "Training staff in new IT procedures" },
+          { key: "B", text: "Taking back-up copies of programs" },
+          { key: "C", text: "Maintenance agreements over IT equipment" },
+          { key: "D", text: "Cyclical reviews of all master files" }
+        ],
+        correct: "D",
+        explanation: "Cyclical reviews of the master files are an information processing control. The remainder of the options available are general controls."
+      },
+      {
+        id: 13, type: "multi", requiredCount: 2, lo: "LO 2h",
+        question: "Which two of the following represent inherent limitations of a system of internal control?",
+        options: [
+          { key: "A", text: "Lack of controls over the purchases system" },
+          { key: "B", text: "Lack of understanding of the purposes of controls" },
+          { key: "C", text: "Lack of staff to ensure segregation of duties" },
+          { key: "D", text: "The possibility that staff members will collude in fraud" }
+        ],
+        correct: ["B", "D"],
+        explanation: "Lack of understanding of the purposes of controls and the possibility of staff collusion are inherent limitations of any internal control system (whereas lack of controls or staff are specific control deficiencies)."
+      },
+      {
+        id: 14, type: "multi", requiredCount: 2, lo: "LO 2g",
+        question: "Which two of the following are authorisation control activities?",
+        options: [
+          { key: "A", text: "A supplier statement reconciliation prepared by an accounting assistant and reviewed and signed by the finance director" },
+          { key: "B", text: "The monthly management accounts are compared to the budget by the financial controller and any differences investigated" },
+          { key: "C", text: "The purchase ledger supervisor compares trade payables balances to the corresponding balance shown on supplier statements and investigates any differences found" },
+          { key: "D", text: "A bank transfer request approved by the financial controller" }
+        ],
+        correct: ["A", "D"],
+        explanation: "Comparing management accounts with the budget constitutes a verification control being carried out by the financial controller. The comparison of trade payables balances to supplier statement balances is a reconciliation control."
+      },
+      {
+        id: 15, type: "group", lo: "LO 2h",
+        question: "With regard to systems of internal control in small entities, select whether each of the following statements is true or false.",
+        subQuestions: [
+          {
+            stem: "Smaller companies are more likely to be successful in the implementation of segregation of duties controls.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "B",
+            explanation: "Small companies are less likely to be successful in the implementation of segregation of duties controls due to the limited number of employees available to segregate specific tasks within the various cycles."
+          },
+          {
+            stem: "Management override is more likely to take place in smaller companies.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "C",
+            explanation: "Given the limited number of staff in small companies and the dominance of management, controls are more likely to be overridden in smaller companies than larger ones."
+          }
+        ]
+      },
+      {
+        id: 16, type: "group", lo: "LO 2f",
+        question: "ISA (UK) 315 (Revised) states that an internal control system in an organisation consists of five components: (1) Control environment; (2) The entity's risk assessment process; (3) The entity's process to monitor the system of internal control; (4) The information system and communication; and (5) Control activities. For each of the following examples, select the component which it illustrates.",
+        subQuestions: [
+          {
+            stem: "Training for all new employees on the importance of following company policies and procedures.",
+            options: [
+              { key: "A", text: "Control environment" },
+              { key: "B", text: "Control activities" },
+              { key: "C", text: "The entity's process to monitor the system of internal control" }
+            ],
+            correct: "A",
+            explanation: "Effective training for employees on company policies and procedures is an important part of the control environment."
+          },
+          {
+            stem: "Review of financial performance against budgets.",
+            options: [
+              { key: "D", text: "Control environment" },
+              { key: "E", text: "Control activities" },
+              { key: "F", text: "The entity's process to monitor the system of internal control" }
+            ],
+            correct: "E",
+            explanation: "Review of financial performance versus budget is a control activity."
+          }
+        ]
+      },
+      {
+        id: 17, type: "group", lo: "LO 2h",
+        question: "For each of the following statements, select whether they are true or false in respect of the limitations of any system of internal control.",
+        subQuestions: [
+          {
+            stem: "The cost of implementing controls may be more expensive than the cost of any potential risk arising.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "A",
+            explanation: "Cost-benefit constraint is an inherent limitation of internal control systems."
+          },
+          {
+            stem: "The effectiveness of many controls relies on the integrity of those applying them.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "C",
+            explanation: "Human factors and reliance on integrity are inherent limitations of internal controls."
+          },
+          {
+            stem: "Internal controls are only applied to material items.",
+            options: [
+              { key: "E", text: "True" },
+              { key: "F", text: "False" }
+            ],
+            correct: "F",
+            explanation: "Internal controls should be applied equally to all transactions, whether material or not."
+          },
+          {
+            stem: "Standard controls may not be designed to deal with unusual transactions.",
+            options: [
+              { key: "G", text: "True" },
+              { key: "H", text: "False" }
+            ],
+            correct: "G",
+            explanation: "Standard controls are designed for routine transactions and may not deal effectively with unusual transactions."
+          }
+        ]
+      },
+      {
+        id: 18, type: "group", lo: "LO 2b",
+        question: "For each of the following statements, select whether they are true or false in respect of business risk.",
+        subQuestions: [
+          {
+            stem: "The auditor is responsible for identifying all business risks at a client entity.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "B",
+            explanation: "Management (not the auditor) is responsible for identifying and controlling business risks although the auditor will assess business risk as part of the audit."
+          },
+          {
+            stem: "Business risk is the risk inherent to the company in its operating activities.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "C",
+            explanation: "Business risk is indeed the risk inherent to the company in its operating activities."
+          },
+          {
+            stem: "Business risk is not relevant to the auditor. The auditor is only concerned with audit risk.",
+            options: [
+              { key: "E", text: "True" },
+              { key: "F", text: "False" }
+            ],
+            correct: "F",
+            explanation: "Business risk is of relevance to the auditor as business risks may impact on the financial statements."
+          }
+        ]
+      },
+      {
+        id: 19, type: "group", lo: "LO 2g",
+        question: "The following are examples of internal controls which operate at Elm plc. For each example, select the type of control activity which it illustrates.",
+        subQuestions: [
+          {
+            stem: "The financial controller signs an expense report after reviewing whether the expenses seem reasonable and within policy.",
+            options: [
+              { key: "A", text: "Verification" },
+              { key: "B", text: "Authorisation and approval" }
+            ],
+            correct: "B",
+            explanation: "This is an example of an authorisation and approval control. A verification control would compare two or more items with each other or compare an item with a policy, and will probably involve a follow-up action when they do not match."
+          },
+          {
+            stem: "The payables ledger clerk posts invoices to the payables ledger. The cash clerk posts cash payments to the payables ledger.",
+            options: [
+              { key: "C", text: "Segregation of duties" },
+              { key: "D", text: "Verification" }
+            ],
+            correct: "C",
+            explanation: "Having separate clerks recording purchase invoices and posting cash payments in the payables ledger reduces the risk of fraud and error (segregation of duties control)."
+          }
+        ]
+      },
+      {
+        id: 20, type: "group", lo: "LO 2g",
+        question: "The following are examples of computer controls which operate in the payroll system at Willow Ltd. For each example, select the type of computer control which it illustrates.",
+        subQuestions: [
+          {
+            stem: "Password protection limiting access to data.",
+            options: [
+              { key: "A", text: "General IT" },
+              { key: "B", text: "Information processing" }
+            ],
+            correct: "A",
+            explanation: "Password protection constitutes a general IT control."
+          },
+          {
+            stem: "Range checks on payroll processing.",
+            options: [
+              { key: "C", text: "General IT" },
+              { key: "D", text: "Information processing" }
+            ],
+            correct: "D",
+            explanation: "Range checks on payroll processing are an information processing control."
+          },
+          {
+            stem: "Manual checks to ensure that timesheets are authorised before details are processed.",
+            options: [
+              { key: "E", text: "General IT" },
+              { key: "F", text: "Information processing" }
+            ],
+            correct: "F",
+            explanation: "Manual checks to ensure timesheets are authorised before processing are an information processing control."
+          }
+        ]
+      },
+      {
+        id: 21, type: "multi", requiredCount: 3, lo: "LO 2g",
+        question: "Which three of the following are general IT controls?",
+        options: [
+          { key: "A", text: "Disaster recovery procedures" },
+          { key: "B", text: "Back-up copies of programs stored at an alternative safe location" },
+          { key: "C", text: "Procedures for resubmission of rejected data" },
+          { key: "D", text: "Staff training in the use of new/revised programs" }
+        ],
+        correct: ["A", "B", "D"],
+        explanation: "Procedures for resubmission of rejected data are an information processing control."
+      },
+      {
+        id: 22, type: "single", lo: "LO 2k",
+        question: "Peach plc is a large organisation with a complex accounting and information system. Critical to an understanding of the system are the reporting lines and relationships between different departments. In this situation which of the following methods is most likely to be used by the auditor to record the system of document flow?",
+        options: [
+          { key: "A", text: "Narrative notes" },
+          { key: "B", text: "Flowcharts" },
+          { key: "C", text: "Questionnaires" },
+          { key: "D", text: "Organisational charts" }
+        ],
+        correct: "B",
+        explanation: "Narrative notes are more suitable for smaller businesses. Questionnaires do not show relationships and reporting lines as clearly. Although the organisational chart would show the structure of the organisation and general reporting lines, it would not document the system in operation."
+      },
+      {
+        id: 23, type: "multi", requiredCount: 2, lo: "LO 2c",
+        question: "Which two of the following are reasons why organisations need to have effective systems of internal control? To help the organisation in:",
+        options: [
+          { key: "A", text: "minimising business risks" },
+          { key: "B", text: "maximising its profitability" },
+          { key: "C", text: "managing its assets and liabilities" },
+          { key: "D", text: "cutting down the time needed for the audit" },
+          { key: "E", text: "complying with laws and regulations" }
+        ],
+        correct: ["A", "E"],
+        explanation: "Minimising business risks and complying with laws and regulations are the primary reasons why organisations need effective systems of internal control. The others may result from that effective system of internal control."
+      },
+      {
+        id: 24, type: "multi", requiredCount: 3, lo: "LO 2d",
+        question: "An effective system of internal control requires segregation of basic functions. Which three of the following functions should ideally be segregated?",
+        options: [
+          { key: "A", text: "Authorisation of transactions" },
+          { key: "B", text: "Preparation of financial statements" },
+          { key: "C", text: "Custody or handling of assets" },
+          { key: "D", text: "Budgetary control" },
+          { key: "E", text: "Recording of transactions" }
+        ],
+        correct: ["A", "C", "E"],
+        explanation: "Authorisation of transactions, custody or handling of assets and recording of transactions are the three functions which should ideally be separated such that no one person can initiate the transaction, record it in the accounting records and have custody of assets arising from it. For fraud to take place with such segregation, there would have to be significant collusion. Preparing financial statements follows from recording transactions, and effective budgetary control relies on confidence in data integrity."
+      },
+      {
+        id: 25, type: "single", lo: "LO 2d",
+        question: "An audit committee is a committee with responsibility for audit-related matters. Which of the following could be members of an effective audit committee?",
+        options: [
+          { key: "A", text: "Executive directors only" },
+          { key: "B", text: "Non-executive directors only" },
+          { key: "C", text: "Non-executive directors and internal audit team members" },
+          { key: "D", text: "Non-executive directors and external audit team members" }
+        ],
+        correct: "B",
+        explanation: "An audit committee is made up of non-executive directors only."
+      },
+      {
+        id: 26, type: "group", lo: "LO 2f",
+        question: "ISA (UK) 315 (Revised), Identifying and Assessing the Risks of Material Misstatement states that a system of internal control in an organisation consists of five components: (1) Control environment; (2) The entity's risk assessment process; (3) The entity's process to monitor the system of internal control; (4) The information system and communication; and (5) Control activities. For each of the following examples, select which component is illustrated.",
+        subQuestions: [
+          {
+            stem: "The entity's organisational structure.",
+            options: [
+              { key: "A", text: "Control environment" },
+              { key: "B", text: "Control activities" },
+              { key: "C", text: "The entity's process to monitor the system of internal control" }
+            ],
+            correct: "A",
+            explanation: "The entity's organisational structure is part of the entity's control environment."
+          },
+          {
+            stem: "Review by management of monthly bank reconciliations.",
+            options: [
+              { key: "D", text: "Control environment" },
+              { key: "E", text: "Control activities" },
+              { key: "F", text: "The entity's process to monitor the system of internal control" }
+            ],
+            correct: "F",
+            explanation: "The entity's process to monitor the system of internal control involves a review of the effectiveness of controls and whether they need to be improved - hence a review by management of monthly bank reconciliations is part of that monitoring process."
+          }
+        ]
+      },
+      {
+        id: 27, type: "group", lo: "LO 2g",
+        question: "The following are examples of internal controls which operate at Recliner plc. In each example select which control activity is illustrated.",
+        subQuestions: [
+          {
+            stem: "The financial accountant signs the bank reconciliation, which was prepared by a member of their staff.",
+            options: [
+              { key: "A", text: "Authorisation and approval" },
+              { key: "B", text: "Verification" }
+            ],
+            correct: "A",
+            explanation: "Authorisation showing that the accountant has reviewed the reconciliation."
+          },
+          {
+            stem: "The finance director compares monthly expenditure on consumables to budgeted expenditure.",
+            options: [
+              { key: "C", text: "Authorisation and approval" },
+              { key: "D", text: "Verification" }
+            ],
+            correct: "D",
+            explanation: "This is a verification because it involves comparing an item with what ISA (UK) 315 refers to as a 'policy' (in this example, the budget), and is likely to involve a follow-up action if the expenditure is not consistent with the budget."
+          }
+        ]
+      },
+      {
+        id: 28, type: "single", lo: "LO 2g",
+        question: "Most entities make use of IT systems for financial reporting and operational purposes. Controls operating in an IT environment can be split into general IT controls and information processing controls. Which of the following is an information processing control?",
+        options: [
+          { key: "A", text: "Password protection to limit staff access to systems" },
+          { key: "B", text: "Parallel running of a new system with the current system before switching" },
+          { key: "C", text: "Disaster recovery procedures" },
+          { key: "D", text: "Authorisation of data for input" }
+        ],
+        correct: "D",
+        explanation: "Information processing controls apply to the processing of information in IT applications (eg, sales, purchases, inventories), hence authorisation of data for input (say of purchase orders) is the information processing control. The remaining options are general IT controls, which relate to many applications and support the operation of the whole IT environment."
+      },
+      {
+        id: 29, type: "multi", requiredCount: 2, lo: "LO 2h",
+        question: "Which two of the following reduce password effectiveness?",
+        options: [
+          { key: "A", text: "Frequent changes of passwords" },
+          { key: "B", text: "User selection of passwords" },
+          { key: "C", text: "Automatic disconnection after failed attempts to access system" },
+          { key: "D", text: "Disciplinary offence if passwords revealed" },
+          { key: "E", text: "Displaying the password on screen" }
+        ],
+        correct: ["B", "E"],
+        explanation: "User selection of passwords and displaying the password on screen would reduce password effectiveness. Frequent changes of passwords, automatic disconnection after failed attempts and disciplinary offences if passwords are revealed all increase password effectiveness."
+      },
+      {
+        id: 30, type: "group", lo: "LO 2f",
+        question: "ISA (UK) 315 (Revised) Identifying and Assessing the Risks of Material Misstatement states that a system of internal control in an organisation consists of five components: (1) Control environment; (2) The entity's risk assessment process; (3) The entity's process to monitor the system of internal control; (4) The information system and communication; and (5) Control activities. For each of the following examples, select which component is illustrated.",
+        subQuestions: [
+          {
+            stem: "The entity's internal audit function.",
+            options: [
+              { key: "A", text: "Control environment" },
+              { key: "B", text: "Control activities" },
+              { key: "C", text: "The entity's process to monitor the system of internal control" }
+            ],
+            correct: "C",
+            explanation: "The internal audit function monitors internal controls that are already in operation."
+          },
+          {
+            stem: "The audit committee.",
+            options: [
+              { key: "D", text: "Control environment" },
+              { key: "E", text: "Control activities" },
+              { key: "F", text: "The entity's process to monitor the system of internal control" }
+            ],
+            correct: "D",
+            explanation: "The audit committee is part of the control environment as it contributes to the status of internal controls within an organisation."
+          }
+        ]
+      },
+      {
+        id: 31, type: "group", lo: "LO 2h",
+        question: "For each of the following internal controls, which is the principal limitation?",
+        subQuestions: [
+          {
+            stem: "The preparation of an accounts payable reconciliation.",
+            options: [
+              { key: "A", text: "Human error" },
+              { key: "B", text: "Collusion" }
+            ],
+            correct: "A",
+            explanation: "For the preparation of reconciliations where calculations are involved, the inherent limitation is that these reconciliations are susceptible to human error."
+          },
+          {
+            stem: "Authorisation of new starters in a wages system in which duties are segregated.",
+            options: [
+              { key: "C", text: "Human error" },
+              { key: "D", text: "Collusion" }
+            ],
+            correct: "D",
+            explanation: "Even where duties are segregated, this control can be overridden by the collusion of the parties involved."
+          }
+        ]
+      },
+      {
+        id: 32, type: "group", lo: "LO 2d",
+        question: "For each of the following statements about audit committees, select whether the statement is true or false.",
+        subQuestions: [
+          {
+            stem: "One role of the audit committee is reviewing the integrity of formal announcements relating to the company's performance.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "A",
+            explanation: "The audit committee reviews the integrity of the financial statements of the company and formal announcements relating to the company's performance."
+          },
+          {
+            stem: "The audit committee should be responsible for recommending the appointment of the external auditor.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "C",
+            explanation: "The external auditor is appointed by shareholders, but the audit committee makes recommendations in relation to this."
+          }
+        ]
+      },
+      {
+        id: 33, type: "multi", requiredCount: 2, lo: "LO 2g",
+        question: "Which two of the following are controls over input completeness?",
+        options: [
+          { key: "A", text: "Document counts" },
+          { key: "B", text: "Manual check to ensure input was by authorised personnel" },
+          { key: "C", text: "Screen warning to prevent logout before processing is complete" },
+          { key: "D", text: "Programmed matching of input to an expected input control file" }
+        ],
+        correct: ["A", "D"],
+        explanation: "All options are examples of information processing controls. Document counts ensure that the expected number of documents is submitted (completeness). Programmed matching of input to an expected input control file is also a control over input completeness. A manual check for authorised personnel is input authorisation, and a screen warning before logout is input processing."
+      },
+      {
+        id: 34, type: "group", lo: "LO 2g",
+        question: "For each of the following internal controls, select whether a preventive or a detective control is being described.",
+        subQuestions: [
+          {
+            stem: "Segregation of duties between raising and authorisation of purchase orders.",
+            options: [
+              { key: "A", text: "Preventive" },
+              { key: "B", text: "Detective" }
+            ],
+            correct: "A",
+            explanation: "Segregation of duties is a preventive control here because its aim is to prevent unauthorised purchases from being made."
+          },
+          {
+            stem: "Monthly reconciliation of payables ledger with supplier statements.",
+            options: [
+              { key: "C", text: "Preventive" },
+              { key: "D", text: "Detective" }
+            ],
+            correct: "D",
+            explanation: "Reconciliation of the payables ledger with supplier statements aims to detect any misstatements that have already been made - it is therefore a detective control."
+          },
+          {
+            stem: "Restricting users to read-only access of key folders on internal network.",
+            options: [
+              { key: "E", text: "Preventive" },
+              { key: "F", text: "Detective" }
+            ],
+            correct: "E",
+            explanation: "Restricting users to read-only access of key folders on internal network aims to prevent unauthorised changes being made to the files in these folders."
+          }
+        ]
+      },
+      {
+        id: 35, type: "group", lo: "LO 2g",
+        question: "The following are examples of computer controls which operate at Mesa plc. For each example, select the type of computer control which it illustrates.",
+        subQuestions: [
+          {
+            stem: "Approval of new applications by a sample of users and by management.",
+            options: [
+              { key: "A", text: "General IT" },
+              { key: "B", text: "Information processing" }
+            ],
+            correct: "A",
+            explanation: "Approval of applications by a sample of users and by management is a general IT control related to the development of computer applications."
+          },
+          {
+            stem: "Virus checks on software on employees' computers.",
+            options: [
+              { key: "C", text: "General IT" },
+              { key: "D", text: "Information processing" }
+            ],
+            correct: "C",
+            explanation: "Virus checks on software on employees' computers is a general IT control."
+          },
+          {
+            stem: "A check that all data entered in a field contains the correct number of digits.",
+            options: [
+              { key: "E", text: "General IT" },
+              { key: "F", text: "Information processing" }
+            ],
+            correct: "F",
+            explanation: "A check that all data entered in a field contains the correct number of digits is an information processing control, since it relates to the processing of data in a particular field in a particular application."
+          }
+        ]
+      },
+      {
+        id: 36, type: "single", lo: "LO 2h",
+        question: "The auditor of Nile plc enquired about a low sales figure for December when carrying out an analytical review at the planning stage. In previous years December has typically been the month with the highest sales value. Nile sells a range of products, and all sales are made online through its website. Management at Nile plc explained that this was due to a cyberattack where a third party had deliberately overloaded the website and underlying servers preventing legitimate customers from purchasing online for a period during December. Which of the following best describes the method of cyberattack at Nile?",
+        options: [
+          { key: "A", text: "A virus" },
+          { key: "B", text: "Denial of service" },
+          { key: "C", text: "Spyware" },
+          { key: "D", text: "Fraud" }
+        ],
+        correct: "B",
+        explanation: "The attack is a Denial of Service (DoS) attack. Such attacks are characterised by an attempt by attackers to prevent legitimate users (the customers) from using a service."
+      },
+      {
+        id: 37, type: "group", lo: "LO 2h",
+        question: "It has become increasingly clear in recent years that cybersecurity is a major issue for most organisations. For each of the following statements, select whether they are true or false in respect of cyberattacks and cybersecurity.",
+        subQuestions: [
+          {
+            stem: "Audit committees are responsible for putting in place adequate provisions to safeguard the organisation against cyberattacks.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "B",
+            explanation: "Executive management are responsible for putting in place adequate provisions to safeguard the organisation against cyberattacks. Audit committees ensure that executive management have fulfilled their responsibilities."
+          },
+          {
+            stem: "Organisational structures should define responsibility and accountability for cybersecurity.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "C",
+            explanation: "Organisational structures need to define responsibility and accountability for cybersecurity. In recent years there has been a growth in entities operating information security functions."
+          },
+          {
+            stem: "It is generally easier for smaller organisations to introduce controls to mitigate the risks of cyberattacks than it is for larger organisations.",
+            options: [
+              { key: "E", text: "True" },
+              { key: "F", text: "False" }
+            ],
+            correct: "F",
+            explanation: "Creating new positions such as the chief information security officer role and introducing dedicated information security teams is often unviable for smaller entities. Larger organisations will normally have teams in place to help prevent and react to cyberattacks."
+          }
+        ]
+      },
+      {
+        id: 38, type: "group", lo: "LO 2d",
+        question: "For each of the following statements, select whether they are true or false in respect of auditors when understanding client systems and carrying out the risk assessment.",
+        subQuestions: [
+          {
+            stem: "Where there is a digital transformation to an accounting system with increased automation during the year under review, the auditor usually needs to do less work due to the reduced risk of human error.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "B",
+            explanation: "Where there is a change in the accounting system during the year, additional audit risks arise for potential errors on opening balances. The auditor must understand and document the new system, cannot assume automated processes are error free, and must beware of automation bias, exercising professional scepticism."
+          },
+          {
+            stem: "The auditor should take account of Generative Artificial Intelligence (AI) and its capabilities during the fraud risk assessment.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "C",
+            explanation: "Generative AI can produce fraudulent documentation (invoices, emails, correspondence, contracts) that is increasingly convincing, reinforcing the need for professional scepticism during the fraud risk assessment."
+          },
+          {
+            stem: "If the client hosts its accounting system on cloud servers managed by a cloud service provider (CSP), this usually makes it easier to document and assess controls over financial data including back-ups.",
+            options: [
+              { key: "E", text: "True" },
+              { key: "F", text: "False" }
+            ],
+            correct: "F",
+            explanation: "Where an organisation uses a CSP, the auditor may find it more difficult to document and assess controls and risks (back-ups, data recovery, automated processes etc). Special arrangements are needed to gain access to the cloud system or contact CSPs."
+          }
+        ]
+      },
+      {
+        id: 39, type: "group", lo: "LO 2b",
+        question: "Business risks can be categorised as financial risks, operational risks and compliance risks. For each of the following statements, select whether they are true or false in respect of business risk.",
+        subQuestions: [
+          {
+            stem: "The auditor does not need to consider business risks as these are relevant to operating activities rather than the financial statements.",
+            options: [
+              { key: "A", text: "True" },
+              { key: "B", text: "False" }
+            ],
+            correct: "B",
+            explanation: "The auditor needs to consider business risks because issues which pose threats to the business may in some cases also indicate that there might be a risk of the financial statements being misstated."
+          },
+          {
+            stem: "A risk that a hotel will have to pay a substantial fine and take remedial action if it does not pass a fire safety inspection is an example of an operational risk.",
+            options: [
+              { key: "C", text: "True" },
+              { key: "D", text: "False" }
+            ],
+            correct: "D",
+            explanation: "The inspection checks compliance with fire safety regulations. Business risks arising from non-compliance with laws and regulations are known as compliance risks."
+          },
+          {
+            stem: "If the risk assessment process to identify business risks at an entity is weak, then the system of internal control may not be effective.",
+            options: [
+              { key: "E", text: "True" },
+              { key: "F", text: "False" }
+            ],
+            correct: "E",
+            explanation: "If risks are not properly identified or not properly assessed, then management will not put the appropriate controls in place to mitigate business risks."
+          }
+        ]
+      },
+      {
+        id: 40, type: "multi", requiredCount: 2, lo: "LO 2b",
+        question: "Which two of the following statements are correct in relation to business risk and its relationship with audit risk?",
+        options: [
+          { key: "A", text: "Business risks can affect an entity's ability to achieve its objectives, including financial reporting objectives relevant to preparing financial statements that are true and fair" },
+          { key: "B", text: "Often business risks will have financial consequences so understanding the business risks an entity faces will assist the auditor in identifying the risks of material misstatement" },
+          { key: "C", text: "Business risk is one of the two components of risk of material misstatement at the assertion level" },
+          { key: "D", text: "The auditor has a responsibility under ISAs (UK) to understand all business risks" }
+        ],
+        correct: ["A", "B"],
+        explanation: "Business risks can adversely affect an entity's ability to achieve its objectives, including financial reporting objectives (ISA (UK) 315: para 12b), and most eventually have financial consequences (para A61). The two components of risk of material misstatement at the assertion level are inherent risk and control risk (not business risk). The auditor only needs to understand business risks that have an effect on the financial statements (para A62)."
+      },
+      {
+        id: 41, type: "multi", requiredCount: 2, lo: "LO 2b",
+        question: "Fan Ltd sells to customers in a foreign country where demand is highest for Fan Ltd's products. Fan Ltd invoices for goods sold in the customer's local currency which is unstable and prone to large exchange rate fluctuations. The risk associated with Fan Ltd's sales to a foreign country can be classified as which two of the following?",
+        options: [
+          { key: "A", text: "A business risk" },
+          { key: "B", text: "An inherent risk" },
+          { key: "C", text: "A control risk" },
+          { key: "D", text: "A compliance risk" }
+        ],
+        correct: ["A", "B"],
+        explanation: "The risk of currency fluctuations is a business risk since it could adversely affect Fan Ltd's ability to achieve its objectives, and an inherent risk because it increases susceptibility to misstatement before consideration of controls. It is not a control risk (arises before internal controls) nor a compliance risk (not non-compliance with laws/regulations)."
+      },
+      {
+        id: 42, type: "multi", requiredCount: 2, lo: "LO 2c",
+        question: "Which two of the following are benefits of an effective system of internal control?",
+        options: [
+          { key: "A", text: "It can negate the need for an internal audit function" },
+          { key: "B", text: "It can assist the company with compliance with laws and regulations" },
+          { key: "C", text: "It provides absolute assurance the processes being controlled will operate as expected and any outputs will be free from error" },
+          { key: "D", text: "It will help to mitigate business risks identified by the entity's risk assessment process" }
+        ],
+        correct: ["B", "D"],
+        explanation: "Effective internal control systems help mitigate business risks identified by the entity's risk assessment process and assist with compliance with laws and regulations. Internal audit is still needed to review governance, risk assessment and controls, and internal controls can never provide absolute assurance due to override or collusion."
+      },
+      {
+        id: 43, type: "single", lo: "LO 2c/d",
+        question: "Which of the following statements is false in relation to a company's system of internal control?",
+        options: [
+          { key: "A", text: "If the system of internal control is weak less assurance can be given on the achievement of the entity's objectives with regard to reliability of financial reporting." },
+          { key: "B", text: "The effectiveness of a system of internal control will always be improved where systems in place are automated by technology." },
+          { key: "C", text: "If the system of internal control is operating effectively, it will minimise the effects of business risks identified during the risk assessment process." },
+          { key: "D", text: "Controls over financial reporting within an effective internal control system may be tested and relied on by external auditors in order to reduce the level of substantive testing carried out during the audit." }
+        ],
+        correct: "B",
+        explanation: "Automation of systems does not always result in an improved system of internal control, since technology can be configured incorrectly or encounter software or hardware errors."
+      },
+      {
+        id: 44, type: "multi", requiredCount: 2, lo: "LO 2c",
+        question: "Which two of the following are primary reasons for a business having an effective system of internal control?",
+        options: [
+          { key: "A", text: "To reduce the professional fees paid by the business to the auditor and legal advisors" },
+          { key: "B", text: "To help the company to comply with applicable laws and regulations" },
+          { key: "C", text: "To ensure that the business takes advantage of emerging technology" },
+          { key: "D", text: "To manage the business risks of the entity" }
+        ],
+        correct: ["B", "D"],
+        explanation: "Reduction of fees and use of technology may occur as a result of an effective system of internal control but they are not primary reasons for implementation and monitoring of one."
+      }
+    ];
+
+    // =========================================================================
+    // 2. 20 HIGH-YIELD DAILY FLASHCARDS — CHAPTER 5
+    // =========================================================================
+    const FLASHCARDS_DATA = [
+      {
+        id: 1, tag: "5 Components (ISA 315)",
+        front: "5 thành phần của Hệ thống Kiểm soát Nội bộ theo ISA (UK) 315 là gì?",
+        back: "1. Control environment\n2. Entity's risk assessment process\n3. Entity's process to monitor the system of internal control\n4. Information system and communication\n5. Control activities"
+      },
+      {
+        id: 2, tag: "Control Environment",
+        front: "Những ví dụ nào thuộc Control Environment (Môi trường kiểm soát)? Bẫy hay gặp?",
+        back: "✅ Attitude & actions của Senior Management, Awareness về KSNB, Organisational structure, Training nhân viên mới về chính sách, Audit Committee.\n⚠️ BẪY: Attitude của nhân viên cấp thấp KHÔNG hình thành Control Environment!"
+      },
+      {
+        id: 3, tag: "Monitoring vs Control Activities",
+        front: "Phân biệt Monitoring vs Control Activities vs Information System qua ví dụ kinh điển?",
+        back: "• Monitoring: Internal audit function; Ban GĐ soát xét đối chiếu ngân hàng hàng tháng.\n• Control activities: Khóa kho hàng; Soát xét KQ tài chính so với ngân sách.\n• Information system: Quy trình lập BCTC."
+      },
+      {
+        id: 4, tag: "Risk Assessment Process",
+        front: "4 bước của quy trình đánh giá rủi ro nội bộ (Entity's Risk Assessment Process) là gì?",
+        back: "1. Identify relevant business risks\n2. Estimate the impact of risks\n3. Assess the likelihood of occurrence\n4. Decide upon actions to manage risks\n⚠️ BẪY: 'Report the process to the auditor' KHÔNG phải bước nội bộ!"
+      },
+      {
+        id: 5, tag: "Audit Committee Rules",
+        front: "Thành phần & vai trò của Audit Committee (Ủy ban Kiểm toán)?",
+        back: "✅ 100% thành viên phải là Non-Executive Directors (NEDs) — không có Executive hay Chief Internal Auditor ngồi trong ủy ban (nhưng CIA báo cáo trực tiếp cho ủy ban).\n✅ Bắt buộc với công ty niêm yết, khuyến khích cho công ty lớn.\n✅ Vai trò: Soát xét BCTC & công bố chính thức; Đề xuất bổ nhiệm KTV độc lập."
+      },
+      {
+        id: 6, tag: "Segregation of Duties",
+        front: "3 chức năng cốt lõi cần tách biệt trong Segregation of Duties (Phân chia nhiệm vụ)?",
+        back: "1. Authorisation of transactions (Phê duyệt)\n2. Custody or handling of assets (Giữ tài sản)\n3. Recording of transactions (Ghi sổ kế toán)\n💡 Mục đích: Ngăn 1 người vừa tạo giao dịch, vừa ghi sổ, vừa giữ tài sản. Muốn gian lận phải có thông đồng (Collusion)."
+      },
+      {
+        id: 7, tag: "Physical Controls",
+        front: "Ví dụ nào thuộc Physical or Logical Controls? Bẫy kinh điển về kiểm kê tiền mặt?",
+        back: "✅ Bảo vệ trực đêm kho hàng, két sắt có 2 chìa khóa.\n⚠️ BẪY KINH ĐIỂN: Financial controller so sánh kết quả kiểm kê tiền mặt (cash counts) với sổ sách là PHYSICAL CONTROL (theo ISA 315: periodic counting & comparison with control records), KHÔNG phải Reconciliation!"
+      },
+      {
+        id: 8, tag: "Authorisation vs Verification",
+        front: "Phân biệt Authorisation & Approval vs Verification vs Reconciliation?",
+        back: "• Authorisation: Ký duyệt đối chiếu/báo cáo chi phí/lệnh chuyển khoản.\n• Verification: So sánh 2 mục hoặc so với 'policy' (VD: so sánh chi phí thực tế / BCTC quản trị với Budget).\n• Reconciliation: Đối chiếu số dư sổ phải trả với sao kê nhà cung cấp."
+      },
+      {
+        id: 9, tag: "General IT Controls",
+        front: "General IT Controls (Kiểm soát CNTT chung) là gì? Các ví dụ kinh điển?",
+        back: "Áp dụng cho toàn bộ môi trường CNTT để hỗ trợ các ứng dụng:\n✅ Backup lưu ngoài công ty (off-site), Disaster recovery\n✅ Password protection, Virus checks\n✅ Đào tạo nhân viên dùng phần mềm mới, Hợp đồng bảo trì thiết bị\n✅ Phê duyệt ứng dụng mới, Chạy song song (parallel running)"
+      },
+      {
+        id: 10, tag: "Information Processing",
+        front: "Information Processing Controls (Kiểm soát xử lý thông tin) là gì? Các ví dụ?",
+        back: "Áp dụng riêng cho từng ứng dụng cụ thể (bán hàng, mua hàng, lương):\n✅ Kiểm tra trường dữ liệu / số chữ số / Range checks\n✅ Kiểm tra thủ công phê duyệt dữ liệu đầu vào (timesheets, input)\n✅ Rà soát định kỳ Master files\n✅ Quy trình nhập lại dữ liệu bị từ chối (resubmission of rejected data)"
+      },
+      {
+        id: 11, tag: "Input Completeness",
+        front: "Những kiểm soát nào đảm bảo Input Completeness (Tính đầy đủ đầu vào)?",
+        back: "✅ Document counts (Đếm số chứng từ)\n✅ Programmed matching of input to an expected input control file\n⚠️ BẪY: Kiểm tra người nhập có thẩm quyền = Input Authorisation; Cảnh báo màn hình trước khi logout = Input Processing."
+      },
+      {
+        id: 12, tag: "Preventive vs Detective",
+        front: "Phân biệt Preventive (Ngăn ngừa) vs Detective (Phát hiện) Controls?",
+        back: "• Preventive (Ngăn chặn trước khi xảy ra): Segregation of duties (tạo & duyệt PO); Giới hạn quyền chỉ đọc (read-only access).\n• Detective (Phát hiện sau khi đã xảy ra): Đối chiếu sổ phải trả với sao kê nhà cung cấp hàng tháng."
+      },
+      {
+        id: 13, tag: "Recording Systems",
+        front: "Khi nào dùng Narrative Notes vs Flowcharts? 3 nguồn thông tin tốt nhất về hệ thống?",
+        back: "• Narrative notes: Đơn giản nhất cho hệ thống nhỏ, ít thay đổi (nhưng khó nhìn ra điểm yếu).\n• Flowcharts: Tốt nhất cho công ty lớn, phức tạp, cần thấy rõ luồng chứng từ & quan hệ phòng ban.\n• 3 nguồn tốt nhất: Procedures manual, Internal audit system notes, Inquiries of staff (KHÔNG dùng website hay chỉ dựa vào hồ sơ năm trước)."
+      },
+      {
+        id: 14, tag: "Inherent Limitations",
+        front: "Các hạn chế vốn có (Inherent Limitations) của mọi hệ thống KSNB là gì?",
+        back: "✅ Chi phí kiểm soát > lợi ích (Cost-benefit)\n✅ Lỗi con người (Human error — đặc biệt trong đối chiếu/tính toán)\n✅ Thông đồng (Collusion — phá vỡ Segregation of duties)\n✅ Management override; Thiếu hiểu biết mục đích kiểm soát; Giao dịch bất thường (unusual transactions).\n⚠️ KSNB áp dụng cho MỌI giao dịch, không chỉ khoản mục trọng yếu!"
+      },
+      {
+        id: 15, tag: "Small Entities",
+        front: "Đặc điểm KSNB ở doanh nghiệp nhỏ (Small Entities)?",
+        back: "• KHÓ thực hiện Segregation of duties do ít nhân viên.\n• DỄ xảy ra Management override do sự chi phối của chủ DN/ban GĐ.\n• KHÓ thiết lập đội ngũ an ninh mạng chuyên biệt / CISO hơn DN lớn."
+      },
+      {
+        id: 16, tag: "Password Effectiveness",
+        front: "Điều gì LÀM GIẢM vs LÀM TĂNG hiệu quả của mật khẩu (Password)?",
+        back: "❌ LÀM GIẢM: Cho người dùng tự chọn mật khẩu (User selection); Hiển thị mật khẩu trên màn hình.\n✅ LÀM TĂNG: Đổi mật khẩu thường xuyên; Tự động ngắt kết nối khi nhập sai nhiều lần; Kỷ luật nếu tiết lộ mật khẩu."
+      },
+      {
+        id: 17, tag: "Business Risk",
+        front: "3 loại Business Risk? Mối quan hệ giữa Business Risk và Audit Risk?",
+        back: "• 3 loại: Financial, Operational, Compliance (VD: phạt an toàn PCCC = Compliance risk).\n• Ban GĐ chịu trách nhiệm nhận diện & quản lý Business risk.\n• KTV CHỈ cần hiểu các business risks có ảnh hưởng đến BCTC (không phải tất cả).\n⚠️ BẪY: Business risk KHÔNG phải thành phần của RMM (RMM = IR × CR)."
+      },
+      {
+        id: 18, tag: "Purpose of Internal Control",
+        front: "2 lý do CHÍNH (Primary reasons) để doanh nghiệp cần hệ thống KSNB hiệu quả?",
+        back: "1. Quản lý / giảm thiểu rủi ro kinh doanh (Minimising/managing business risks)\n2. Tuân thủ pháp luật và quy định (Complying with laws and regulations)\n⚠️ Giảm phí kiểm toán hay tận dụng công nghệ chỉ là kết quả phụ, không phải lý do chính."
+      },
+      {
+        id: 19, tag: "Cybersecurity & DoS",
+        front: "Denial of Service (DoS) là gì? Ai chịu trách nhiệm chính về an ninh mạng?",
+        back: "• DoS: Tấn công làm quá tải website/server khiến khách hàng hợp pháp không thể truy cập/mua hàng.\n• Executive Management chịu trách nhiệm thiết lập biện pháp bảo vệ an ninh mạng.\n• Audit Committee giám sát xem Executive Management đã làm tròn trách nhiệm chưa."
+      },
+      {
+        id: 20, tag: "Automation, GenAI & Cloud",
+        front: "3 bẫy thi hiện đại về Automation, Generative AI và Cloud (CSP)?",
+        back: "• Automation: KHÔNG luôn cải thiện KSNB hay giảm việc cho KTV (rủi ro cấu hình sai, số dư đầu kỳ, automation bias).\n• GenAI: Có thể tạo chứng từ giả cực kỳ tinh vi → KTV phải tính đến khi đánh giá rủi ro gian lận.\n• Cloud (CSP): Làm KHÓ hơn (không dễ hơn) trong việc ghi chép & đánh giá kiểm soát/backup."
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'icaew_c5_study_state_v1';
+
+    let appState = {
+      activeTab: 'quiz',
+      studyMode: 'practice', // 'practice' | 'exam'
+      cycleNumber: 1,
+      sessionType: 'full',   // 'full' | 'wrong' | 'flagged'
+      questionOrder: [],
+      currentIndex: 0,
+      answers: {},           // { [qId]: string (single) | string[] (multi) | { [subIdx]: string } (group) }
+      checked: {},           // { [qId]: true }
+      flagged: {},           // { [qId]: true }
+      examSubmitted: false,
+      showSummary: false,
+      cycleHistory: [],
+      flashcardStatus: {},
+      fcOrder: FLASHCARDS_DATA.map(c => c.id),
+      fcIndex: 0,
+      fcFilter: 'all',
+      fcFlipped: false
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = { ...appState, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        console.warn('Could not load state:', e);
+      }
+      if (!appState.questionOrder || appState.questionOrder.length === 0) {
+        appState.questionOrder = shuffleArray(QUESTION_BANK.map(q => q.id));
+      }
+      if (!appState.fcOrder || appState.fcOrder.length !== FLASHCARDS_DATA.length) {
+        appState.fcOrder = FLASHCARDS_DATA.map(c => c.id);
+      }
+    }
+
+    function confirmResetAll() {
+      openModal(
+        'Reset toàn bộ tiến độ Chapter 5?',
+        'Thao tác này sẽ xóa toàn bộ chu kỳ, lịch sử thống kê, câu đánh dấu và trạng thái Flashcards để bắt đầu lại từ Chu kỳ #1.',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          appState = {
+            activeTab: 'quiz',
+            studyMode: 'practice',
+            cycleNumber: 1,
+            sessionType: 'full',
+            questionOrder: shuffleArray(QUESTION_BANK.map(q => q.id)),
+            currentIndex: 0,
+            answers: {},
+            checked: {},
+            flagged: {},
+            examSubmitted: false,
+            showSummary: false,
+            cycleHistory: [],
+            flashcardStatus: {},
+            fcOrder: FLASHCARDS_DATA.map(c => c.id),
+            fcIndex: 0,
+            fcFilter: 'all',
+            fcFlipped: false
+          };
+          saveState();
+          switchTab('quiz');
+          showToast('↺ Đã reset toàn bộ tiến độ Chapter 5!');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 4. HELPERS: EVALUATION, TOAST & MODAL
+    // =========================================================================
+    function getQuestionById(id) {
+      return QUESTION_BANK.find(q => q.id === id);
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = appState.answers[q.id];
+      if (!ans) return false;
+      if (q.type === 'single') return typeof ans === 'string' && ans.length > 0;
+      if (q.type === 'multi') return Array.isArray(ans) && ans.length === q.requiredCount;
+      if (q.type === 'group') return q.subQuestions.every((_, idx) => ans[idx] && ans[idx].length > 0);
+      return false;
+    }
+
+    function isQuestionCorrect(q) {
+      const ans = appState.answers[q.id];
+      if (!ans) return false;
+      if (q.type === 'single') return ans === q.correct;
+      if (q.type === 'multi') {
+        if (!Array.isArray(ans) || ans.length !== q.correct.length) return false;
+        return [...ans].sort().join(',') === [...q.correct].sort().join(',');
+      }
+      if (q.type === 'group') {
+        return q.subQuestions.every((sub, idx) => ans[idx] === sub.correct);
+      }
+      return false;
+    }
+
+    function isRevealed(qId) {
+      return appState.studyMode === 'practice' ? !!appState.checked[qId] : appState.examSubmitted;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      const close = () => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      };
+      document.getElementById('modalCancel').onclick = close;
+      document.getElementById('modalConfirm').onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & MODE SWITCHING
+    // =========================================================================
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      saveState();
+
+      ['quiz', 'flashcards', 'stats'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-amber-700', 'shadow-sm');
+          btn.classList.remove('text-stone-500', 'hover:text-amber-700');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-amber-700', 'shadow-sm');
+          btn.classList.add('text-stone-500', 'hover:text-amber-700');
+        }
+      });
+
+      if (tab === 'quiz') renderQuizView();
+      if (tab === 'flashcards') renderFlashcards();
+      if (tab === 'stats') renderStats();
+    }
+
+    function setStudyMode(mode) {
+      if (appState.studyMode === mode) return;
+      const hasProgress = Object.keys(appState.answers).length > 0 && !appState.showSummary;
+      const applyMode = () => {
+        appState.studyMode = mode;
+        appState.answers = {};
+        appState.checked = {};
+        appState.examSubmitted = false;
+        appState.showSummary = false;
+        appState.currentIndex = 0;
+        saveState();
+        renderQuizView();
+        showToast(mode === 'practice' ? '⚡ Chế độ Ôn tập: Hiện đáp án ngay' : '🎯 Chế độ Kiểm tra: Giả lập thi thật');
+      };
+
+      if (hasProgress) {
+        openModal(
+          'Chuyển chế độ học?',
+          'Chuyển chế độ sẽ làm mới các câu trả lời trong phiên hiện tại (giữ nguyên thứ tự câu hỏi và các câu đã đánh dấu). Tiếp tục?',
+          applyMode
+        );
+      } else {
+        applyMode();
+      }
+    }
+
+    function confirmNewCycle() {
+      openModal(
+        `Bắt đầu Chu kỳ #${appState.cycleNumber + 1}?`,
+        'Hệ thống sẽ xáo trộn lại toàn bộ 44 câu hỏi của Chapter 5 để bắt đầu chu kỳ ôn tập mới.',
+        () => startNewCycle('full')
+      );
+    }
+
+    function startNewCycle(type = 'full', customIds = null) {
+      if (type === 'full') {
+        if (appState.showSummary || Object.keys(appState.answers).length > 0 || appState.sessionType !== 'full') {
+          appState.cycleNumber += 1;
+        }
+        appState.sessionType = 'full';
+        appState.questionOrder = shuffleArray(QUESTION_BANK.map(q => q.id));
+        appState.flagged = {};
+      } else {
+        appState.sessionType = type;
+        appState.questionOrder = shuffleArray(customIds);
+      }
+
+      appState.currentIndex = 0;
+      appState.answers = {};
+      appState.checked = {};
+      appState.examSubmitted = false;
+      appState.showSummary = false;
+      saveState();
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleNavDrawer() {
+      document.getElementById('navDrawer').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 6. QUIZ RENDERING & INTERACTIONS
+    // =========================================================================
+    function renderQuizView() {
+      document.getElementById('headerCycleLabel').textContent = `Chu kỳ #${appState.cycleNumber}`;
+
+      const pBtn = document.getElementById('mode-practice');
+      const eBtn = document.getElementById('mode-exam');
+      if (appState.studyMode === 'practice') {
+        pBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-amber-600 text-white shadow-sm';
+        eBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-stone-600 hover:text-amber-700';
+      } else {
+        eBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-amber-600 text-white shadow-sm';
+        pBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-stone-600 hover:text-amber-700';
+      }
+
+      const total = appState.questionOrder.length;
+      const badge = document.getElementById('sessionTypeBadge');
+      if (appState.sessionType === 'full') {
+        badge.textContent = `Toàn bộ chương (${total} câu)`;
+        badge.className = 'rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800';
+      } else if (appState.sessionType === 'wrong') {
+        badge.textContent = `Ôn lại lỗi sai (${total} câu)`;
+        badge.className = 'rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700';
+      } else {
+        badge.textContent = `Ôn lại câu phân vân (${total} câu)`;
+        badge.className = 'rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800';
+      }
+
+      let completedCount = 0;
+      let gradedCount = 0;
+      let wrongSoFar = 0;
+
+      appState.questionOrder.forEach(id => {
+        const q = getQuestionById(id);
+        if (appState.studyMode === 'practice') {
+          if (appState.checked[id]) {
+            completedCount++;
+            gradedCount++;
+            if (!isQuestionCorrect(q)) wrongSoFar++;
+          }
+        } else {
+          if (isQuestionAnswered(q)) completedCount++;
+          if (appState.examSubmitted) {
+            gradedCount++;
+            if (!isQuestionCorrect(q)) wrongSoFar++;
+          }
+        }
+      });
+
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+      const labelPrefix = appState.sessionType === 'full' ? `Chu kỳ ${appState.cycleNumber}` : (appState.sessionType === 'wrong' ? 'Ôn lỗi sai' : 'Ôn phân vân');
+      document.getElementById('progressText').textContent = `${labelPrefix} • ${completedCount}/${total} câu (${pct}%)`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      const errRate = gradedCount > 0 ? Math.round((wrongSoFar / gradedCount) * 100) : 0;
+      document.getElementById('liveErrorRateBadge').textContent = gradedCount > 0 ? `Tỷ lệ sai: ${errRate}% (${wrongSoFar}/${gradedCount})` : 'Tỷ lệ sai: --';
+
+      const flaggedInSession = appState.questionOrder.filter(id => appState.flagged[id]).length;
+      document.getElementById('flaggedCountBadge').textContent = `🚩 Phân vân: ${flaggedInSession}`;
+
+      renderNavGrid();
+
+      const cardContainer = document.getElementById('quizCardContainer');
+      const summaryContainer = document.getElementById('summaryContainer');
+
+      if (appState.showSummary) {
+        cardContainer.classList.add('hidden');
+        summaryContainer.classList.remove('hidden');
+        renderSummary();
+      } else {
+        cardContainer.classList.remove('hidden');
+        summaryContainer.classList.add('hidden');
+        renderCurrentQuestionCard();
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('navGrid');
+      grid.innerHTML = appState.questionOrder.map((id, idx) => {
+        const q = getQuestionById(id);
+        const isCurrent = idx === appState.currentIndex && !appState.showSummary;
+        const revealed = isRevealed(id);
+        const answered = isQuestionAnswered(q);
+        const flagged = !!appState.flagged[id];
+
+        let cls = 'relative flex h-9 items-center justify-center rounded-xl text-xs font-bold transition border ';
+        if (isCurrent) {
+          cls += 'bg-amber-600 text-white border-amber-700 shadow-sm scale-105';
+        } else if (revealed) {
+          cls += isQuestionCorrect(q)
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+            : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100';
+        } else if (answered) {
+          cls += 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200';
+        } else {
+          cls += 'bg-white text-stone-500 border-amber-100 hover:bg-amber-50';
+        }
+
+        const flagDot = flagged
+          ? `<span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-white"></span>`
+          : '';
+
+        return `<button onclick="jumpToQuestion(${idx})" class="${cls}">${idx + 1}${flagDot}</button>`;
+      }).join('');
+    }
+
+    function jumpToQuestion(idx) {
+      appState.currentIndex = idx;
+      appState.showSummary = false;
+      saveState();
+      renderQuizView();
+    }
+
+    function renderCurrentQuestionCard() {
+      const container = document.getElementById('quizCardContainer');
+      const total = appState.questionOrder.length;
+      const qId = appState.questionOrder[appState.currentIndex];
+      const q = getQuestionById(qId);
+      const revealed = isRevealed(qId);
+      const answered = isQuestionAnswered(q);
+      const flagged = !!appState.flagged[qId];
+
+      const typeLabel = q.type === 'single'
+        ? 'Chọn 1 đáp án'
+        : (q.type === 'multi' ? `Chọn ${q.requiredCount} đáp án` : `Nhóm ${q.subQuestions.length} ý nhỏ`);
+
+      let bodyHtml = '';
+      if (q.type === 'single' || q.type === 'multi') {
+        const userAns = q.type === 'single'
+          ? (appState.answers[q.id] ? [appState.answers[q.id]] : [])
+          : (Array.isArray(appState.answers[q.id]) ? appState.answers[q.id] : []);
+        const correctArr = q.type === 'single' ? [q.correct] : q.correct;
+
+        bodyHtml = `<div class="mt-5 space-y-2.5">` + q.options.map(opt => {
+          const isSelected = userAns.includes(opt.key);
+          const isCorrectOpt = correctArr.includes(opt.key);
+
+          let optCls = 'w-full text-left flex items-start gap-3 rounded-2xl border p-3.5 transition ';
+          let badgeCls = 'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ';
+
+          if (revealed) {
+            if (isCorrectOpt) {
+              optCls += 'border-emerald-300 bg-emerald-50/90 text-emerald-950';
+              badgeCls += 'bg-emerald-600 text-white';
+            } else if (isSelected && !isCorrectOpt) {
+              optCls += 'border-rose-300 bg-rose-50/90 text-rose-950';
+              badgeCls += 'bg-rose-500 text-white';
+            } else {
+              optCls += 'border-stone-100 bg-stone-50/60 text-stone-400';
+              badgeCls += 'bg-stone-200 text-stone-500';
+            }
+          } else {
+            if (isSelected) {
+              optCls += 'border-amber-500 bg-amber-50 text-stone-900 shadow-sm';
+              badgeCls += 'bg-amber-600 text-white';
+            } else {
+              optCls += 'border-amber-200/80 bg-white text-stone-700 hover:border-amber-400 hover:bg-amber-50/50';
+              badgeCls += 'bg-amber-100 text-amber-800';
+            }
+          }
+
+          const statusIcon = revealed
+            ? (isCorrectOpt ? '<span class="ml-auto text-emerald-600 font-bold text-sm">✓</span>' : (isSelected ? '<span class="ml-auto text-rose-500 font-bold text-sm">✕</span>' : ''))
+            : '';
+
+          const clickFn = q.type === 'single'
+            ? `selectSingleOption(${q.id}, '${opt.key}')`
+            : `selectMultiOption(${q.id}, '${opt.key}')`;
+
+          return `
+            <button ${revealed ? 'disabled' : ''} onclick="${clickFn}" class="${optCls}">
+              <span class="${badgeCls}">${opt.key}</span>
+              <span class="text-sm leading-relaxed font-medium">${opt.text}</span>
+              ${statusIcon}
+            </button>
+          `;
+        }).join('') + `</div>`;
+      } else if (q.type === 'group') {
+        const userAns = appState.answers[q.id] || {};
+        bodyHtml = `<div class="mt-5 space-y-4">` + q.subQuestions.map((sub, sIdx) => {
+          const selectedKey = userAns[sIdx] || '';
+          const subCorrect = selectedKey === sub.correct;
+          const colClass = sub.options.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3';
+
+          return `
+            <div class="rounded-2xl border ${revealed ? (subCorrect ? 'border-emerald-200 bg-emerald-50/35' : 'border-rose-200 bg-rose-50/35') : 'border-amber-200/70 bg-amber-50/35'} p-4">
+              <div class="mb-3 flex items-start justify-between gap-2">
+                <p class="text-sm font-semibold text-stone-800">
+                  <span class="mr-1.5 inline-block rounded-md bg-amber-200/80 px-1.5 py-0.5 text-xs font-bold text-amber-900">Ý ${sIdx + 1}</span>
+                  ${sub.stem}
+                </p>
+                ${revealed ? (subCorrect ? '<span class="shrink-0 text-xs font-bold text-emerald-700">✓ Đúng</span>' : '<span class="shrink-0 text-xs font-bold text-rose-600">✕ Sai</span>') : ''}
+              </div>
+              <div class="grid grid-cols-1 gap-2 ${colClass}">
+                ${sub.options.map(opt => {
+                  const isSel = selectedKey === opt.key;
+                  const isCorr = opt.key === sub.correct;
+                  let btnCls = 'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs sm:text-sm font-medium transition ';
+                  if (revealed) {
+                    if (isCorr) btnCls += 'border-emerald-400 bg-emerald-100 text-emerald-950 font-bold';
+                    else if (isSel && !isCorr) btnCls += 'border-rose-400 bg-rose-100 text-rose-950';
+                    else btnCls += 'border-stone-200 bg-white/60 text-stone-400';
+                  } else {
+                    if (isSel) btnCls += 'border-amber-600 bg-amber-600 text-white shadow-sm font-semibold';
+                    else btnCls += 'border-amber-200 bg-white text-stone-700 hover:border-amber-400 hover:bg-amber-50';
+                  }
+                  return `
+                    <button ${revealed ? 'disabled' : ''} onclick="selectGroupOption(${q.id}, ${sIdx}, '${opt.key}')" class="${btnCls}">
+                      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${isSel && !revealed ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'} text-[11px] font-bold">${opt.key}</span>
+                      <span>${opt.text}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${revealed ? `
+                <div class="mt-3 rounded-xl bg-white/90 border border-amber-100 px-3 py-2 text-xs leading-relaxed text-stone-700 animate-card">
+                  <strong class="${subCorrect ? 'text-emerald-700' : 'text-rose-700'}">Giải thích ý ${sIdx + 1}:</strong> ${sub.explanation}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      // Explanation block
+      let explanationHtml = '';
+      if (revealed && (q.type === 'single' || q.type === 'multi')) {
+        const correct = isQuestionCorrect(q);
+        explanationHtml = `
+          <div class="mt-5 rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/75' : 'border-rose-200 bg-rose-50/75'} p-4 animate-card">
+            <div class="flex items-center gap-2 text-sm font-bold ${correct ? 'text-emerald-800' : 'text-rose-700'}">
+              <span>${correct ? '🎉 Chính xác!' : '💡 Chưa chính xác — Giải thích cốt lõi:'}</span>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-stone-700">${q.explanation}</p>
+          </div>
+        `;
+      } else if (revealed && q.type === 'group') {
+        const correct = isQuestionCorrect(q);
+        explanationHtml = `
+          <div class="mt-4 rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/75 text-emerald-800' : 'border-rose-200 bg-rose-50/75 text-rose-700'} px-4 py-3 text-sm font-bold animate-card">
+            ${correct ? '🎉 Tuyệt vời! Bạn đã trả lời đúng tất cả các ý nhỏ.' : '💡 Có ý nhỏ chưa chính xác — xem giải thích chi tiết ở từng ý phía trên nhé.'}
+          </div>
+        `;
+      }
+
+      // Action Button
+      let actionHtml = '';
+      if (appState.studyMode === 'practice') {
+        if (!revealed) {
+          if (q.type !== 'single') {
+            actionHtml = `
+              <button onclick="checkPracticeAnswer(${q.id})" ${answered ? '' : 'disabled'}
+                class="w-full sm:w-auto rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-md transition ${answered ? 'bg-amber-600 shadow-amber-200 hover:bg-amber-700' : 'bg-amber-200 text-amber-500 cursor-not-allowed'}">
+                ✨ Kiểm tra đáp án
+              </button>
+            `;
+          }
+        } else {
+          const allChecked = appState.questionOrder.every(id => appState.checked[id]);
+          if (allChecked) {
+            actionHtml = `
+              <button onclick="finishCycle()" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-amber-200 hover:from-amber-600 hover:to-amber-700 transition">
+                🏆 Xem Tổng kết
+              </button>
+            `;
+          } else if (appState.currentIndex < total - 1) {
+            actionHtml = `
+              <button onclick="nextQuestion()" class="w-full sm:w-auto rounded-2xl bg-amber-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-amber-200 hover:bg-amber-700 transition">
+                Câu sau →
+              </button>
+            `;
+          }
+        }
+      } else {
+        if (!appState.examSubmitted) {
+          const answeredCount = appState.questionOrder.filter(id => isQuestionAnswered(getQuestionById(id))).length;
+          actionHtml = `
+            <button onclick="confirmSubmitExam(${answeredCount}, ${total})" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-amber-200 hover:from-amber-600 hover:to-amber-700 transition">
+              📩 Nộp bài (${answeredCount}/${total})
+            </button>
+          `;
+        } else {
+          actionHtml = `
+            <button onclick="appState.showSummary = true; saveState(); renderQuizView();" class="w-full sm:w-auto rounded-2xl bg-amber-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-amber-200 hover:bg-amber-700 transition">
+              📊 Quay lại Tổng kết
+            </button>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div id="swipeCard" class="rounded-3xl border border-amber-200 bg-white p-5 sm:p-7 shadow-sm animate-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-xl bg-amber-600 px-3 py-1 text-xs font-extrabold text-white">
+                Câu ${appState.currentIndex + 1} / ${total}
+              </span>
+              <span class="rounded-xl bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-bold text-amber-800">
+                ${typeLabel}
+              </span>
+              <span class="rounded-xl bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-500">
+                Gốc #${q.id} • ${q.lo}
+              </span>
+            </div>
+
+            <button onclick="toggleFlag(${q.id})"
+              class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${flagged ? 'border-orange-400 bg-orange-50 text-orange-700 shadow-sm' : 'border-stone-200 bg-white text-stone-500 hover:border-orange-300 hover:text-orange-600'}">
+              <span>${flagged ? '🚩' : '🏳️'}</span>
+              <span>${flagged ? 'Đã đánh dấu: Phân vân' : 'Phân vân / Chọn lụi'}</span>
+            </button>
+          </div>
+
+          <h2 class="mt-5 text-base sm:text-lg font-bold leading-relaxed text-stone-800">
+            ${q.question}
+          </h2>
+
+          ${bodyHtml}
+          ${explanationHtml}
+
+          <div class="mt-6 flex flex-col gap-3 border-t border-amber-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2">
+              <button onclick="prevQuestion()" ${appState.currentIndex === 0 ? 'disabled' : ''}
+                class="flex-1 sm:flex-none rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-bold text-stone-700 transition ${appState.currentIndex === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-amber-50'}">
+                ← Câu trước
+              </button>
+              <button onclick="nextQuestion()" ${appState.currentIndex === total - 1 ? 'disabled' : ''}
+                class="flex-1 sm:flex-none rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-bold text-stone-700 transition ${appState.currentIndex === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-amber-50'}">
+                Câu sau →
+              </button>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        </div>
+      `;
+
+      attachSwipeListeners(document.getElementById('swipeCard'));
+    }
+
+    function selectSingleOption(qId, key) {
+      if (isRevealed(qId)) return;
+      appState.answers[qId] = key;
+      if (appState.studyMode === 'practice') {
+        appState.checked[qId] = true;
+      }
+      saveState();
+      renderQuizView();
+    }
+
+    function selectMultiOption(qId, key) {
+      if (isRevealed(qId)) return;
+      const q = getQuestionById(qId);
+      let arr = Array.isArray(appState.answers[qId]) ? [...appState.answers[qId]] : [];
+      if (arr.includes(key)) {
+        arr = arr.filter(k => k !== key);
+      } else {
+        if (arr.length >= q.requiredCount) {
+          showToast(`Câu này chỉ chọn tối đa ${q.requiredCount} đáp án!`);
+          return;
+        }
+        arr.push(key);
+      }
+      appState.answers[qId] = arr;
+      saveState();
+      renderQuizView();
+    }
+
+    function selectGroupOption(qId, subIdx, key) {
+      if (isRevealed(qId)) return;
+      if (!appState.answers[qId] || typeof appState.answers[qId] !== 'object') {
+        appState.answers[qId] = {};
+      }
+      appState.answers[qId][subIdx] = key;
+      saveState();
+      renderQuizView();
+    }
+
+    function toggleFlag(qId) {
+      if (appState.flagged[qId]) {
+        delete appState.flagged[qId];
+      } else {
+        appState.flagged[qId] = true;
+        showToast('🚩 Đã đánh dấu câu phân vân / chọn lụi');
+      }
+      saveState();
+      renderQuizView();
+    }
+
+    function checkPracticeAnswer(qId) {
+      const q = getQuestionById(qId);
+      if (!isQuestionAnswered(q)) return;
+      appState.checked[qId] = true;
+      saveState();
+      renderQuizView();
+    }
+
+    function prevQuestion() {
+      if (appState.currentIndex > 0) {
+        appState.currentIndex--;
+        saveState();
+        renderQuizView();
+      }
+    }
+
+    function nextQuestion() {
+      if (appState.currentIndex < appState.questionOrder.length - 1) {
+        appState.currentIndex++;
+        saveState();
+        renderQuizView();
+      }
+    }
+
+    function confirmSubmitExam(answeredCount, total) {
+      const msg = answeredCount < total
+        ? `Bạn mới trả lời ${answeredCount}/${total} câu. Các câu chưa làm sẽ bị tính là sai. Bạn vẫn muốn nộp bài?`
+        : `Bạn đã hoàn thành ${total}/${total} câu. Nộp bài ngay để chấm điểm và xem giải thích chi tiết?`;
+      openModal('Nộp bài kiểm tra?', msg, () => {
+        appState.examSubmitted = true;
+        finishCycle();
+      });
+    }
+
+    function finishCycle() {
+      const total = appState.questionOrder.length;
+      let correctCount = 0;
+      appState.questionOrder.forEach(id => {
+        if (isQuestionCorrect(getQuestionById(id))) correctCount++;
+      });
+      const wrongCount = total - correctCount;
+      const errorRate = total > 0 ? Math.round((wrongCount / total) * 100) : 0;
+      const flaggedCount = appState.questionOrder.filter(id => appState.flagged[id]).length;
+
+      if (appState.sessionType === 'full') {
+        appState.cycleHistory.unshift({
+          cycle: appState.cycleNumber,
+          date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+          mode: appState.studyMode === 'practice' ? 'Ôn tập' : 'Kiểm tra',
+          total,
+          correct: correctCount,
+          wrong: wrongCount,
+          errorRate,
+          flaggedCount
+        });
+      }
+
+      appState.showSummary = true;
+      saveState();
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. END-OF-CYCLE SUMMARY & MISTAKE-RETRY -> NEXT CYCLE LOOP
+    // =========================================================================
+    function renderSummary() {
+      const container = document.getElementById('summaryContainer');
+      const total = appState.questionOrder.length;
+      const wrongIds = appState.questionOrder.filter(id => !isQuestionCorrect(getQuestionById(id)));
+      const flaggedIds = appState.questionOrder.filter(id => appState.flagged[id]);
+      const correctCount = total - wrongIds.length;
+      const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const errorRate = 100 - accuracy;
+      const nextCycleNum = appState.cycleNumber + 1;
+
+      let congratsBanner = '';
+      if (appState.sessionType === 'wrong') {
+        congratsBanner = wrongIds.length === 0
+          ? `<div class="mb-5 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-center text-sm font-bold text-emerald-800">
+               🎉 Tuyệt vời! Bạn đã xử lý sạch toàn bộ câu sai của Chu kỳ #${appState.cycleNumber}! Sẵn sàng bước sang Chu kỳ #${nextCycleNum} ngay nhé!
+             </div>`
+          : `<div class="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center text-sm font-bold text-amber-900">
+               💪 Bạn đã hoàn thành lượt ôn lỗi sai (còn ${wrongIds.length} câu sai). Bạn có thể làm lại ${wrongIds.length} câu còn lại hoặc bắt đầu luôn Chu kỳ #${nextCycleNum}!
+             </div>`;
+      }
+
+      container.innerHTML = `
+        <div class="rounded-3xl border border-amber-200 bg-white p-6 sm:p-8 shadow-sm animate-card">
+          ${congratsBanner}
+          <div class="text-center">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-100 text-3xl">
+              ${accuracy >= 80 ? '🌻' : accuracy >= 50 ? '💪' : '📚'}
+            </div>
+            <h2 class="mt-3 font-display text-2xl font-bold text-stone-800">
+              Hoàn thành ${appState.sessionType === 'full' ? `Chu kỳ #${appState.cycleNumber}` : (appState.sessionType === 'wrong' ? 'Ôn lại các câu sai' : 'Ôn lại câu đánh dấu')}!
+            </h2>
+            <p class="mt-1 text-sm text-stone-500">Chapter 5: Risk, Internal Controls &amp; Information Flows</p>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-emerald-700">Tỷ lệ đúng</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-emerald-800">${accuracy}%</div>
+              <div class="text-xs text-emerald-700/80">${correctCount}/${total} câu</div>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-rose-600">Tỷ lệ sai</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-rose-700">${errorRate}%</div>
+              <div class="text-xs text-rose-600/80">${wrongIds.length} câu sai</div>
+            </div>
+            <div class="rounded-2xl border border-orange-200 bg-orange-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-orange-700">Phân vân / Lụi</div>
+              <div class="mt-1 font-display text-2xl font-extrabold text-orange-800">${flaggedIds.length}</div>
+              <div class="text-xs text-orange-700/80">câu đánh dấu</div>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center">
+              <div class="text-xs font-bold text-amber-700">Chế độ</div>
+              <div class="mt-1 font-display text-xl font-extrabold text-amber-900">${appState.studyMode === 'practice' ? 'Ôn tập' : 'Kiểm tra'}</div>
+              <div class="text-xs text-amber-700/80">44 câu C5</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <button onclick="retryWrong()" ${wrongIds.length === 0 ? 'disabled' : ''}
+              class="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3.5 text-sm font-bold text-rose-700 transition ${wrongIds.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-rose-100'}">
+              🔁 Làm lại các câu sai (${wrongIds.length} câu)
+            </button>
+            <button onclick="retryFlagged()" ${flaggedIds.length === 0 ? 'disabled' : ''}
+              class="rounded-2xl border border-orange-300 bg-orange-50 px-4 py-3.5 text-sm font-bold text-orange-800 transition ${flaggedIds.length === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-orange-100'}">
+              🚩 Làm lại câu đánh dấu (${flaggedIds.length} câu)
+            </button>
+            <button onclick="startNewCycle('full')"
+              class="rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-amber-200 hover:from-amber-600 hover:to-amber-700 transition">
+              🔀 Bắt đầu Chu kỳ mới (Chu kỳ ${nextCycleNum})
+            </button>
+          </div>
+        </div>
+
+        <!-- Detailed Review List -->
+        <div class="rounded-3xl border border-amber-200 bg-white p-5 sm:p-6 shadow-sm">
+          <h3 class="font-display text-lg font-bold text-stone-800 mb-4">📋 Xem lại chi tiết đáp án &amp; giải thích</h3>
+          <div class="space-y-3">
+            ${appState.questionOrder.map((id, idx) => {
+              const q = getQuestionById(id);
+              const correct = isQuestionCorrect(q);
+              const flagged = !!appState.flagged[id];
+              const expText = q.type === 'group'
+                ? q.subQuestions.map((s, i) => `<strong>Ý ${i + 1}:</strong> ${s.explanation}`).join(' • ')
+                : q.explanation;
+              return `
+                <div class="rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/40'} p-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-lg ${correct ? 'bg-emerald-600' : 'bg-rose-500'} px-2 py-0.5 text-xs font-bold text-white">
+                        Câu ${idx + 1} (${correct ? 'Đúng' : 'Sai'})
+                      </span>
+                      ${flagged ? '<span class="rounded-lg bg-orange-100 px-2 py-0.5 text-xs font-bold text-orange-800">🚩 Phân vân</span>' : ''}
+                    </div>
+                    <button onclick="jumpToQuestion(${idx})" class="text-xs font-bold text-amber-700 hover:underline">Xem thẻ câu hỏi →</button>
+                  </div>
+                  <p class="mt-2 text-sm font-semibold text-stone-800">${q.question}</p>
+                  <p class="mt-2 text-xs leading-relaxed text-stone-600 bg-white/90 rounded-xl p-2.5 border border-amber-100">
+                    ${expText}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function retryWrong() {
+      const wrongIds = appState.questionOrder.filter(id => !isQuestionCorrect(getQuestionById(id)));
+      if (wrongIds.length > 0) startNewCycle('wrong', wrongIds);
+    }
+
+    function retryFlagged() {
+      const flaggedIds = appState.questionOrder.filter(id => appState.flagged[id]);
+      if (flaggedIds.length > 0) startNewCycle('flagged', flaggedIds);
+    }
+
+    // =========================================================================
+    // 8. DAILY FLASHCARDS LOGIC (20 CARDS)
+    // =========================================================================
+    function getFilteredFlashcards() {
+      const ordered = appState.fcOrder.map(id => FLASHCARDS_DATA.find(c => c.id === id));
+      if (appState.fcFilter === 'review') {
+        return ordered.filter(c => appState.flashcardStatus[c.id] !== 'mastered');
+      }
+      return ordered;
+    }
+
+    function setFlashcardFilter(filter) {
+      appState.fcFilter = filter;
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function shuffleFlashcards() {
+      appState.fcOrder = shuffleArray(appState.fcOrder);
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+      showToast('🔀 Đã xáo trộn 20 Flashcards!');
+    }
+
+    function flipCurrentCard() {
+      appState.fcFlipped = !appState.fcFlipped;
+      const inner = document.getElementById('fcInner');
+      if (inner) inner.classList.toggle('is-flipped', appState.fcFlipped);
+    }
+
+    function prevFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcIndex = (appState.fcIndex - 1 + list.length) % list.length;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function nextFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      appState.fcFlipped = false;
+      saveState();
+      renderFlashcards();
+    }
+
+    function markFlashcard(status) {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      const card = list[appState.fcIndex];
+      appState.flashcardStatus[card.id] = status;
+      appState.fcFlipped = false;
+      if (appState.fcFilter === 'review' && status === 'mastered') {
+        if (appState.fcIndex >= list.length - 1) appState.fcIndex = 0;
+      } else {
+        appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      }
+      saveState();
+      renderFlashcards();
+      showToast(status === 'mastered' ? '✅ Đã đánh dấu: Đã thuộc!' : '📌 Đã lưu vào Cần ôn lại');
+    }
+
+    function renderFlashcards() {
+      const masteredCount = FLASHCARDS_DATA.filter(c => appState.flashcardStatus[c.id] === 'mastered').length;
+      const reviewCount = FLASHCARDS_DATA.length - masteredCount;
+
+      const allBtn = document.getElementById('fc-filter-all');
+      const revBtn = document.getElementById('fc-filter-review');
+      allBtn.textContent = `Tất cả (${FLASHCARDS_DATA.length})`;
+      revBtn.textContent = `Cần ôn lại (${reviewCount})`;
+
+      if (appState.fcFilter === 'all') {
+        allBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-amber-600 text-white shadow-sm';
+        revBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-stone-600 hover:text-amber-700';
+      } else {
+        revBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition bg-amber-600 text-white shadow-sm';
+        allBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-bold transition text-stone-600 hover:text-amber-700';
+      }
+
+      document.getElementById('fcProgressText').textContent = `Đã thuộc: ${masteredCount} / ${FLASHCARDS_DATA.length} thẻ`;
+      document.getElementById('fcProgressBar').style.width = `${Math.round((masteredCount / FLASHCARDS_DATA.length) * 100)}%`;
+
+      const list = getFilteredFlashcards();
+      const stage = document.getElementById('flashcardStage');
+      const controls = document.getElementById('flashcardControls');
+
+      if (list.length === 0) {
+        document.getElementById('fcIndexText').textContent = 'Hoàn thành!';
+        controls.classList.add('hidden');
+        stage.innerHTML = `
+          <div class="rounded-3xl border border-emerald-200 bg-white p-10 text-center shadow-sm">
+            <div class="text-4xl">🎉</div>
+            <h3 class="mt-3 font-display text-xl font-bold text-stone-800">Xuất sắc! Bạn đã thuộc hết toàn bộ 20 thẻ Chapter 5!</h3>
+            <p class="mt-1 text-sm text-stone-500">Chuyển sang tab "Tất cả" để ôn lại bất cứ lúc nào nhé.</p>
+            <button onclick="setFlashcardFilter('all')" class="mt-5 rounded-2xl bg-amber-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-700 transition">
+              Xem tất cả thẻ
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      controls.classList.remove('hidden');
+      if (appState.fcIndex >= list.length) appState.fcIndex = 0;
+      const card = list[appState.fcIndex];
+      const status = appState.flashcardStatus[card.id];
+      document.getElementById('fcIndexText').textContent = `Thẻ ${appState.fcIndex + 1} / ${list.length}`;
+
+      stage.innerHTML = `
+        <div onclick="flipCurrentCard()" class="cursor-pointer select-none">
+          <div id="fcInner" class="flip-card-inner ${appState.fcFlipped ? 'is-flipped' : ''}">
+            <div class="flip-card-face rounded-3xl border-2 border-amber-200 bg-white p-6 sm:p-8 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">${card.tag}</span>
+                <span class="text-xs font-bold ${status === 'mastered' ? 'text-emerald-600' : 'text-amber-600'}">
+                  ${status === 'mastered' ? '✅ Đã thuộc' : '📌 Cần ôn lại'}
+                </span>
+              </div>
+              <div class="my-auto py-6 text-center">
+                <p class="font-display text-lg sm:text-2xl font-bold leading-snug text-stone-800">${card.front}</p>
+              </div>
+              <div class="text-center text-xs font-semibold text-amber-500">👆 Chạm vào thẻ để xem đáp án</div>
+            </div>
+
+            <div class="flip-card-face flip-card-back rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-white p-6 sm:p-8 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-amber-600 px-3 py-1 text-xs font-bold text-white">💡 Kiến thức cốt lõi</span>
+                <span class="text-xs font-bold text-amber-700">${card.tag}</span>
+              </div>
+              <div class="my-auto py-4">
+                <p class="whitespace-pre-line text-sm sm:text-base font-medium leading-relaxed text-stone-700">${card.back}</p>
+              </div>
+              <div class="text-center text-xs font-semibold text-amber-500">👆 Chạm để lật lại mặt trước</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. CYCLE STATS TAB
+    // =========================================================================
+    function renderStats() {
+      const container = document.getElementById('statsContent');
+      const history = appState.cycleHistory || [];
+
+      if (history.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-3xl border border-amber-200 bg-white p-10 text-center shadow-sm">
+            <div class="text-4xl">📊</div>
+            <h3 class="mt-3 font-display text-xl font-bold text-stone-800">Chưa có lịch sử chu kỳ nào</h3>
+            <p class="mt-1 text-sm text-stone-500">Hoàn thành chu kỳ 44 câu đầu tiên ở tab Trắc nghiệm để theo dõi tỷ lệ sai qua từng lần ôn nhé!</p>
+            <button onclick="switchTab('quiz')" class="mt-5 rounded-2xl bg-amber-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-700 transition">
+              Bắt đầu ôn tập ngay
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const avgError = Math.round(history.reduce((acc, h) => acc + h.errorRate, 0) / history.length);
+      const bestAcc = Math.max(...history.map(h => 100 - h.errorRate));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-3xl border border-amber-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-stone-400 uppercase">Chu kỳ đã hoàn thành</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-amber-600">${history.length}</div>
+          </div>
+          <div class="rounded-3xl border border-emerald-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-stone-400 uppercase">Tỷ lệ đúng cao nhất</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-emerald-600">${bestAcc}%</div>
+          </div>
+          <div class="rounded-3xl border border-rose-200 bg-white p-5 shadow-sm text-center">
+            <div class="text-xs font-bold text-stone-400 uppercase">Tỷ lệ sai trung bình</div>
+            <div class="mt-1 font-display text-3xl font-extrabold text-rose-500">${avgError}%</div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-amber-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-lg font-bold text-stone-800">📈 Lịch sử Tỷ lệ sai qua các Chu kỳ</h3>
+            <button onclick="confirmClearHistory()" class="text-xs font-bold text-rose-500 hover:underline">Xóa lịch sử</button>
+          </div>
+          <div class="space-y-2.5">
+            ${history.map(h => `
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
+                <div>
+                  <div class="font-bold text-stone-800">Chu kỳ #${h.cycle} <span class="ml-1 rounded-md bg-amber-200/70 px-2 py-0.5 text-[11px] text-amber-900">${h.mode}</span></div>
+                  <div class="text-xs text-stone-500 mt-0.5">${h.date} • Đánh dấu phân vân: ${h.flaggedCount} câu</div>
+                </div>
+                <div class="flex items-center gap-4 text-right">
+                  <div>
+                    <div class="text-xs text-stone-400">Đúng</div>
+                    <div class="font-bold text-emerald-600">${h.correct}/${h.total}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs text-stone-400">Tỷ lệ sai</div>
+                    <div class="font-bold text-rose-600">${h.errorRate}%</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmClearHistory() {
+      openModal('Xóa lịch sử thống kê?', 'Toàn bộ lịch sử các chu kỳ trước đây của Chapter 5 sẽ bị xóa.', () => {
+        appState.cycleHistory = [];
+        saveState();
+        renderStats();
+      });
+    }
+
+    // =========================================================================
+    // 10. TOUCH SWIPE & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function attachSwipeListeners(el) {
+      if (!el) return;
+      let startX = 0, startY = 0;
+      el.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].screenX;
+        startY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - startX;
+        const dy = e.changedTouches[0].screenY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) nextQuestion();
+          else prevQuestion();
+        }
+      }, { passive: true });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (appState.activeTab === 'quiz' && !appState.showSummary) {
+        if (e.key === 'ArrowLeft') prevQuestion();
+        if (e.key === 'ArrowRight') nextQuestion();
+      } else if (appState.activeTab === 'flashcards') {
+        if (e.key === 'ArrowLeft') prevFlashcard();
+        if (e.key === 'ArrowRight') nextFlashcard();
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCurrentCard();
+        }
+      }
+    });
+
+    // Boot App
+    loadState();
+    switchTab(appState.activeTab || 'quiz');
+  </script>
+</body>
+</html>
